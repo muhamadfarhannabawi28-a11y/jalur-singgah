@@ -4,56 +4,234 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Status Pesanan – Jalur Singgah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f5f3ef;color:#1c1917}
-    .wrap{max-width:600px;margin:0 auto;padding:16px}
-    .card{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:16px;margin-bottom:12px}
-    .row{display:flex;gap:8px}
-    input{flex:1;border:1px solid #d6d3d1;border-radius:10px;padding:10px;text-transform:uppercase}
-    button,.link{border:1px solid #78350f;background:#78350f;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none;cursor:pointer}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;margin-top:12px}
-    .num{font-variant-numeric:tabular-nums}
+    :root {
+      --bg:#f6f2eb;
+      --bg-grad:
+        radial-gradient(900px 420px at 14% -6%, rgba(180,120,64,.14), transparent 62%),
+        linear-gradient(180deg, #faf7f2 0%, #f3ede3 60%, #eae2d5 100%);
+      --card:#fff; --ink:#1b1714; --muted:#6d645b; --line:#e6dfd3; --line-soft:#f1ece3;
+      --brand:#5c2d16; --brand-2:#7c3f1d; --gold:#c59b5f; --soft:#f8efe2;
+      --shadow:0 18px 40px -24px rgba(27,23,20,.22);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg-grad); color:var(--ink); min-height:100vh; }
+    .serif { font-family:"Fraunces",Georgia,serif; letter-spacing:-.02em; }
+    .num { font-variant-numeric:tabular-nums; }
+    .hdr { position:sticky; top:0; z-index:20; background:rgba(250,247,242,.85); backdrop-filter:blur(16px); border-bottom:1px solid rgba(197,155,95,.28); }
+    .hdr-in { max-width:800px; margin:0 auto; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .brand-box { display:flex; align-items:center; gap:11px; }
+    .logo-frame {
+      width:42px; height:42px; border-radius:13px;
+      background:linear-gradient(145deg, #2b170e, var(--brand));
+      border:1px solid rgba(197,155,95,.55);
+      box-shadow:0 0 0 3px rgba(255,255,255,.85);
+      display:grid; place-items:center; overflow:hidden; flex:none;
+    }
+    .logo-frame img { width:100%; height:100%; object-fit:cover; }
+    .wrap { max-width:800px; margin:0 auto; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:var(--shadow); }
+    .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:12px; padding:9px 14px; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .15s ease; }
+    .btn:hover { border-color:var(--gold); }
+    .btn-brand { background:linear-gradient(135deg, var(--brand-2), var(--brand)); color:#fffaf3; border-color:var(--brand); }
+    .btn-dark { background:#1b1714; color:#faf7f2; border-color:#1b1714; }
+    .field { flex:1; min-width:190px; border:1px solid var(--line); border-radius:12px; padding:10px 13px; font-size:13px; background:#fcfaf6; color:var(--ink); font-family:inherit; }
+    .field:focus { outline:none; border-color:var(--brand-2); background:#fff; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin-top:14px; }
+    .box { background:#faf7f2; border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+    .lbl { font-size:11px; color:var(--muted); margin-bottom:3px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+    .val { font-size:14px; font-weight:800; }
+    .badge { display:inline-flex; align-items:center; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:.03em; }
+    .b-ok { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    .b-warn { background:var(--soft); color:var(--brand); border:1px solid rgba(197,155,95,.5); }
+    .b-info { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+    .items { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+    .item-row { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line-soft); font-size:13px; }
+    .item-row:last-child { border-bottom:none; }
+    .total-row { display:flex; justify-content:space-between; align-items:center; padding-top:12px; margin-top:6px; border-top:2px solid var(--line); font-size:16px; font-weight:800; }
+    .bukti-img { width:100%; max-width:360px; max-height:270px; object-fit:contain; border-radius:14px; border:1px solid var(--line); background:#fafaf9; margin-top:8px; }
+    .err { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; border-radius:16px; padding:13px 16px; font-size:13px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .hidden { display:none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-      <strong>Status Pesanan</strong>
-      <a class="link" style="background:#fff;color:#78350f" href="./index.html">Menu</a>
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="brand-box">
+        <div class="logo-frame" aria-hidden="true">
+          <img id="brand-logo" alt="Logo Jalur Singgah" class="hidden" />
+          <svg id="brand-logo-fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5e6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div>
+          <strong class="serif" style="font-size:18px">Status Pesanan</strong>
+          <div style="font-size:11px;color:var(--muted)">Jalur Singgah</div>
+        </div>
+      </div>
+      <div class="row">
+        <a id="link-menu" class="btn" href="./index.html">Kembali ke Menu</a>
+        <a class="btn" href="./kasir.html">Kasir</a>
+      </div>
     </div>
-    <form id="f" class="card row">
-      <input id="kode" placeholder="MSN-123456" required />
-      <button>Cek</button>
+  </header>
+
+  <main class="wrap">
+    <form id="form-cari" class="card row">
+      <input id="kode-inp" class="field num" placeholder="Masukkan kode (misal: MSN-123456)" required />
+      <button type="submit" class="btn btn-brand">Cek Status</button>
+      <button type="button" class="btn btn-dark" onclick="muatStatus(true)">Refresh</button>
+      <label class="row" style="font-size:12px;color:var(--muted);cursor:pointer;margin-left:auto">
+        <input id="auto-ref" type="checkbox" checked /> Auto 15d
+      </label>
     </form>
-    <div id="hasil" class="card" style="color:#78716c">Masukkan kode pesanan.</div>
-  </div>
+
+    <div id="err" class="err hidden"></div>
+    <div id="kosong" class="card muted">Masukkan kode pesanan dari struk konfirmasi untuk memantau status dapur dan pembayaran.</div>
+
+    <section id="hasil" class="card hidden">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="lbl">Kode Pesanan</div>
+          <div id="d-kode" class="num serif" style="font-size:24px;font-weight:700">-</div>
+          <div id="d-waktu" class="muted" style="margin-top:3px">-</div>
+        </div>
+        <div class="row">
+          <span id="d-bayar" class="badge b-warn">BELUM_BAYAR</span>
+          <span id="d-pesanan" class="badge b-info">MENUNGGU</span>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="box"><div class="lbl">Meja</div><div id="d-meja" class="val num">-</div></div>
+        <div class="box"><div class="lbl">Nama Pelanggan</div><div id="d-nama" class="val">-</div></div>
+        <div class="box"><div class="lbl">Metode Bayar</div><div id="d-metode" class="val">-</div></div>
+      </div>
+
+      <div style="margin-top:16px">
+        <strong class="serif" style="font-size:17px">Rincian Item</strong>
+        <div id="d-items" class="items"></div>
+        <div class="total-row num">
+          <span>Total Pembayaran</span>
+          <span id="d-total" style="color:var(--brand)">Rp 0</span>
+        </div>
+      </div>
+
+      <div id="d-catatan-box" class="box hidden" style="margin-top:14px;border-color:rgba(197,155,95,.5);background:#fdf7ec">
+        <div class="lbl" style="color:var(--brand)">Catatan</div>
+        <div id="d-catatan" style="font-size:13px;font-weight:600"></div>
+      </div>
+
+      <div id="d-bukti-box" class="hidden" style="margin-top:14px">
+        <div class="lbl">Bukti Pembayaran Terunggah</div>
+        <a id="d-bukti-link" href="#" target="_blank" rel="noopener noreferrer">
+          <img id="d-bukti-img" class="bukti-img" alt="Bukti pembayaran" />
+        </a>
+      </div>
+    </section>
+  </main>
+
   <script src="./js/konfigurasi.js"></script>
   <script>
     const cfg = window.KONFIG_SB || {};
+    const KODE_SESI_KEY = "jalur_singgah_kode_pesanan_v1";
+    const MEJA_SESI_KEY = "jalur_singgah_meja_v1";
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-    async function cek(k){
-      const kode = String(k||document.getElementById("kode").value).trim().toUpperCase();
-      if(!kode)return;
-      const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/pesanan?kode_pesanan=eq.${encodeURIComponent(kode)}&select=*`, {
-        headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:`Bearer ${cfg.SUPABASE_ANON_KEY}`}
-      });
-      const data = await r.json();
-      const box = document.getElementById("hasil");
-      if(!data || !data[0]) return box.innerHTML = `<span style="color:#b91c1c">Pesanan tidak ditemukan.</span>`;
-      const d = data[0];
-      box.innerHTML = `<strong>${d.kode_pesanan}</strong> · <b>${d.status_bayar}</b> · <b>${d.status_pesanan}</b>
-        <div class="grid num">
-          <div>Meja: <b>${d.nomor_meja}</b></div>
-          <div>Nama: <b>${d.nama_pelanggan}</b></div>
-          <div>Subtotal: <b>${rp(d.subtotal)}</b></div>
-          <div>Kode Unik: <b>${d.kode_unik ? "+"+d.kode_unik : "-"}</b></div>
-          <div>Total: <b>${rp(d.total)}</b></div>
-          <div>Metode: <b>${d.metode_bayar}</b></div>
-        </div>`;
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    function terapkanLogo() {
+      const url = String(cfg.LOGO_URL || "").trim();
+      const img = document.getElementById("brand-logo");
+      const fb = document.getElementById("brand-logo-fallback");
+      if (!url) { img.classList.add("hidden"); fb.classList.remove("hidden"); return; }
+      img.src = url;
+      img.onload = () => { img.classList.remove("hidden"); fb.classList.add("hidden"); };
+      img.onerror = () => { img.classList.add("hidden"); fb.classList.remove("hidden"); };
     }
-    document.getElementById("f").addEventListener("submit",(e)=>{e.preventDefault();cek();});
-    const q = new URLSearchParams(location.search).get("kode");
-    if(q){ document.getElementById("kode").value=q; cek(q); }
+    terapkanLogo();
+
+    function headersSB(extra = {}) {
+      const key = String(cfg.SUPABASE_ANON_KEY || "").trim();
+      const h = { apikey: key, ...extra };
+      if (key.startsWith("eyJ")) h.Authorization = `Bearer ${key}`;
+      return h;
+    }
+
+    function setLinkMenuMeja(meja) {
+      const m = (meja || sessionStorage.getItem(MEJA_SESI_KEY) || "").trim().toUpperCase();
+      document.getElementById("link-menu").href = m ? `./index.html?meja=${encodeURIComponent(m)}` : "./index.html";
+    }
+    function showErr(msg) { const el = document.getElementById("err"); el.textContent = msg; el.classList.remove("hidden"); }
+    function hideErr() { document.getElementById("err").classList.add("hidden"); }
+    function formatWaktu(iso) { if (!iso) return "-"; const dt = new Date(iso); return Number.isNaN(dt.getTime()) ? iso : dt.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }); }
+    function labelMetode(m) { return m === "qris" ? "QRIS" : m === "transfer" ? "Transfer Bank" : "Bayar di Tempat"; }
+
+    function renderDetail(d) {
+      document.getElementById("kosong").classList.add("hidden");
+      document.getElementById("hasil").classList.remove("hidden");
+      document.getElementById("d-kode").textContent = d.kode_pesanan || "-";
+      document.getElementById("d-waktu").textContent = "Dibuat: " + formatWaktu(d.waktu || d.created_at);
+      document.getElementById("d-meja").textContent = d.nomor_meja || "-";
+      document.getElementById("d-nama").textContent = d.nama_pelanggan || "-";
+      document.getElementById("d-metode").textContent = labelMetode(d.metode_bayar);
+      setLinkMenuMeja(d.nomor_meja);
+
+      const bayarEl = document.getElementById("d-bayar"), lunas = d.status_bayar === "LUNAS";
+      bayarEl.textContent = d.status_bayar || "BELUM_BAYAR"; bayarEl.className = "badge " + (lunas ? "b-ok" : "b-warn");
+      const pesEl = document.getElementById("d-pesanan"), st = d.status_pesanan || "MENUNGGU";
+      pesEl.textContent = st; pesEl.className = "badge " + (st === "SIAP" || st === "SELESAI" ? "b-ok" : "b-info");
+
+      const items = Array.isArray(d.rincian_pesanan) ? d.rincian_pesanan : [];
+      document.getElementById("d-items").innerHTML = items.length
+        ? items.map(it => `<div class="item-row"><div><b>${esc(it.nama_menu)}</b> <span class="muted num">× ${Number(it.jumlah || 1)}</span></div><div class="num"><b>${rp(Number(it.jumlah || 1) * Number(it.harga || 0))}</b></div></div>`).join("")
+        : `<div class="muted">Rincian item belum tersedia.</div>`;
+
+      const subtotal = items.reduce((s, it) => s + Number(it.jumlah || 1) * Number(it.harga || 0), 0);
+      document.getElementById("d-total").textContent = rp(Number(d.total || subtotal || 0));
+
+      const catBox = document.getElementById("d-catatan-box");
+      if (d.catatan && String(d.catatan).trim()) { document.getElementById("d-catatan").textContent = d.catatan; catBox.classList.remove("hidden"); }
+      else catBox.classList.add("hidden");
+
+      const buktiBox = document.getElementById("d-bukti-box");
+      if (d.bukti_bayar_url && String(d.bukti_bayar_url).trim()) {
+        const url = String(d.bukti_bayar_url).trim();
+        document.getElementById("d-bukti-img").src = url; document.getElementById("d-bukti-link").href = url; buktiBox.classList.remove("hidden");
+      } else buktiBox.classList.add("hidden");
+    }
+
+    async function muatStatus(isManual = false) {
+      const inp = document.getElementById("kode-inp"), kode = (inp.value || "").trim().toUpperCase();
+      if (!kode) { if (isManual) showErr("Masukkan kode pesanan terlebih dahulu."); return; }
+      if (!cfg.sudahDikonfigurasi || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return showErr("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di js/konfigurasi.js.");
+      hideErr();
+      try {
+        const url = `${cfg.SUPABASE_URL}/rest/v1/pesanan?kode_pesanan=eq.${encodeURIComponent(kode)}&select=*,rincian_pesanan(nama_menu,jumlah,harga)&limit=1`;
+        const res = await fetch(url, { headers: headersSB() });
+        const txt = await res.text();
+        let rows = []; try { rows = JSON.parse(txt); } catch { throw new Error(txt || `HTTP ${res.status}`); }
+        if (!res.ok) throw new Error(rows?.message || `HTTP ${res.status}`);
+        if (!Array.isArray(rows) || !rows[0]) {
+          document.getElementById("hasil").classList.add("hidden"); document.getElementById("kosong").classList.remove("hidden");
+          showErr(`Pesanan dengan kode "${kode}" tidak ditemukan.`); return;
+        }
+        try { sessionStorage.setItem(KODE_SESI_KEY, kode); } catch {}
+        renderDetail(rows[0]);
+      } catch (err) { showErr("Gagal memuat status: " + err.message); }
+    }
+
+    document.getElementById("form-cari").addEventListener("submit", (e) => { e.preventDefault(); muatStatus(true); });
+    const params = new URLSearchParams(location.search);
+    const kodeAwal = (params.get("kode") || sessionStorage.getItem(KODE_SESI_KEY) || "").trim().toUpperCase();
+    setLinkMenuMeja("");
+    if (kodeAwal) { document.getElementById("kode-inp").value = kodeAwal; muatStatus(false); }
+    setInterval(() => { if (!document.hidden && document.getElementById("auto-ref").checked && document.getElementById("kode-inp").value.trim()) muatStatus(false); }, 15000);
   </script>
 </body>
 </html>

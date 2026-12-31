@@ -16,6 +16,7 @@
     BUCKET_ASSETS: "assets",
     DEFAULT_MEJA: "M01",
     PIN_KASIR,
+    LOGO_URL: "./assets/logo.png", // kosongkan "" untuk pakai emblem bawaan
     sudahDikonfigurasi: siap
   };
 })();

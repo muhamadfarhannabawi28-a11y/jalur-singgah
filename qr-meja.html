@@ -4,62 +4,207 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator QR Meja – Jalur Singgah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#f5f3ef; --card:#fff; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4; --brand:#78350f; }
+    :root {
+      --bg:#f6f2eb;
+      --bg-grad:
+        radial-gradient(900px 420px at 12% -6%, rgba(180,120,64,.14), transparent 62%),
+        radial-gradient(760px 380px at 92% 4%, rgba(92,45,22,.08), transparent 58%),
+        linear-gradient(180deg, #faf7f2 0%, #f4efe6 52%, #ede6da 100%);
+      --card:#ffffff;
+      --ink:#1b1714;
+      --muted:#6d645b;
+      --line:#e6dfd3;
+      --line-soft:#f1ece3;
+      --brand:#5c2d16;
+      --brand-2:#7c3f1d;
+      --gold:#c59b5f;
+      --soft:#f8efe2;
+      --shadow:0 18px 40px -24px rgba(27,23,20,.22);
+      --shadow-sm:0 6px 18px -12px rgba(27,23,20,.16);
+    }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
-    .wrap { max-width:1120px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:14px; }
-    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; align-items:end; }
-    label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:var(--muted); }
-    input,select,button { border:1px solid #d6d3d1; border-radius:10px; padding:9px 11px; font-size:13px; background:#fff; color:var(--ink); }
-    button { cursor:pointer; font-weight:700; }
-    .btn-brand { background:var(--brand); color:#fff; border-color:var(--brand); }
-    .btn-dark { background:var(--ink); color:#fff; border-color:var(--ink); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
-    .sticker { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; break-inside:avoid; }
-    .sticker img { width:168px; height:168px; border-radius:10px; border:1px solid var(--line); }
-    .url { font-size:11px; color:var(--muted); word-break:break-all; }
+    body {
+      margin:0;
+      font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:var(--bg-grad);
+      color:var(--ink);
+      min-height:100vh;
+      -webkit-font-smoothing:antialiased;
+    }
+    .serif { font-family:"Fraunces",Georgia,serif; letter-spacing:-.02em; }
+    .num { font-variant-numeric:tabular-nums; }
+    .hdr {
+      position:sticky; top:0; z-index:20;
+      background:rgba(250,247,242,.86);
+      backdrop-filter:blur(16px) saturate(140%);
+      border-bottom:1px solid rgba(197,155,95,.28);
+    }
+    .hdr-in {
+      max-width:1180px; margin:0 auto; padding:12px 18px;
+      display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+    }
+    .brand-box { display:flex; align-items:center; gap:12px; }
+    .logo-frame {
+      width:44px; height:44px; border-radius:13px;
+      background:linear-gradient(145deg, #2b170e, var(--brand));
+      border:1px solid rgba(197,155,95,.55);
+      box-shadow:0 0 0 3px rgba(255,255,255,.85), var(--shadow-sm);
+      display:grid; place-items:center; overflow:hidden; flex:none;
+    }
+    .logo-frame.sm { width:28px; height:28px; border-radius:9px; box-shadow:none; }
+    .logo-frame img { width:100%; height:100%; object-fit:cover; }
+    .wrap { max-width:1180px; margin:0 auto; padding:18px; display:flex; flex-direction:column; gap:16px; }
+    .card {
+      background:var(--card); border:1px solid var(--line);
+      border-radius:22px; padding:18px; box-shadow:var(--shadow);
+    }
+    .panel {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+      gap:12px; align-items:end;
+    }
+    label { display:flex; flex-direction:column; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    input,select {
+      border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+      font-size:13px; background:#fcfaf6; color:var(--ink); font-family:inherit;
+    }
+    input:focus,select:focus { outline:none; background:#fff; border-color:var(--brand-2); box-shadow:0 0 0 3px rgba(124,63,29,.12); }
+    .btn {
+      border:1px solid var(--line); background:#fff; color:var(--ink);
+      border-radius:12px; padding:10px 14px; font-size:12.5px; font-weight:700;
+      text-decoration:none; cursor:pointer; transition:all .15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color:var(--gold); transform:translateY(-1px); }
+    .btn:disabled { opacity:.65; cursor:wait; }
+    .btn-brand {
+      background:linear-gradient(135deg, var(--brand-2), var(--brand));
+      color:#fffaf3; border-color:var(--brand);
+      box-shadow:0 10px 20px -12px rgba(92,45,22,.6);
+    }
+    .btn-dark { background:#1b1714; color:#faf7f2; border-color:#1b1714; }
+    .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+    .sticker {
+      background:linear-gradient(180deg, #fffdf9 0%, #ffffff 100%);
+      border:1px solid var(--line); border-radius:22px; padding:16px;
+      text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;
+      box-shadow:var(--shadow-sm); break-inside:avoid; position:relative;
+    }
+    .sticker::before {
+      content:""; position:absolute; inset:6px; border-radius:17px;
+      border:1px dashed rgba(197,155,95,.42); pointer-events:none;
+    }
+    .sticker-top { display:flex; align-items:center; gap:8px; position:relative; z-index:1; }
+    .sticker-brand { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); }
+    .sticker-table { font-size:21px; font-weight:700; color:var(--ink); position:relative; z-index:1; }
+    .sticker img.qr {
+      width:176px; height:176px; border-radius:14px;
+      border:1px solid var(--line); background:#fff; padding:6px; position:relative; z-index:1;
+    }
+    .url { font-size:10.5px; color:var(--muted); word-break:break-all; position:relative; z-index:1; }
+    .toast {
+      position:fixed; right:18px; bottom:18px; z-index:70;
+      background:#1b1714; color:#fffaf3; border:1px solid rgba(197,155,95,.5);
+      border-radius:14px; padding:10px 14px; font-size:12.5px; font-weight:700;
+      box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:all .18s ease; pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .hidden { display:none !important; }
     @media print {
       body { background:#fff; }
-      .no-print { display:none !important; }
-      .wrap { padding:0; max-width:none; }
-      .grid { grid-template-columns:repeat(3,1fr); gap:10px; }
-      .sticker { border-radius:12px; }
+      .no-print,.toast { display:none !important; }
+      .wrap { padding:0; max-width:none; gap:10px; }
+      .grid { grid-template-columns:repeat(3,1fr); gap:12px; }
+      .sticker { box-shadow:none; border-radius:16px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel no-print">
-      <label>
-        Base URL Vercel / Domain
-        <input id="base-url" placeholder="https://jalur-singgah.vercel.app" />
-      </label>
-      <label>
-        Dari Meja
-        <input id="dari" type="number" min="1" value="1" />
-      </label>
-      <label>
-        Sampai Meja
-        <input id="sampai" type="number" min="1" max="200" value="20" />
-      </label>
-      <label>
-        Format Nilai ?meja=
-        <select id="prefix">
-          <option value="">Angka saja (5)</option>
-          <option value="M">Prefix M (M05)</option>
-        </select>
-      </label>
+  <header class="hdr no-print">
+    <div class="hdr-in">
+      <div class="brand-box">
+        <div class="logo-frame" aria-hidden="true">
+          <img id="brand-logo" alt="Logo Jalur Singgah" class="hidden" />
+          <svg id="brand-logo-fallback" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#f5e6cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div>
+          <strong class="serif" style="font-size:18px;display:block;line-height:1.1">Generator QR Meja</strong>
+          <span style="font-size:11.5px;color:var(--muted)">Jalur Singgah · Cetak Stiker Editorial</span>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn-brand" onclick="buatQR()">Generate</button>
-        <button type="button" class="btn-dark" onclick="window.print()">Print</button>
+        <a class="btn" href="./index.html">Menu</a>
+        <a class="btn" href="./kasir.html">Kasir</a>
+        <button id="btn-pdf" type="button" class="btn btn-brand" onclick="downloadPDF()">Download PDF</button>
+        <button type="button" class="btn btn-dark" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
+  </header>
 
-    <div id="grid" class="grid"></div>
-  </div>
+  <main class="wrap">
+    <section class="card no-print">
+      <div class="panel">
+        <label>
+          Base URL Vercel / Domain
+          <input id="base-url" placeholder="https://jalur-singgah.vercel.app" />
+        </label>
+        <label>
+          Dari Meja
+          <input id="dari" type="number" min="1" value="1" class="num" />
+        </label>
+        <label>
+          Sampai Meja
+          <input id="sampai" type="number" min="1" max="200" value="20" class="num" />
+        </label>
+        <label>
+          Format ?meja=
+          <select id="prefix">
+            <option value="">Angka saja (20)</option>
+            <option value="M">Prefix M (M20)</option>
+          </select>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-brand" onclick="buatQR()">Generate</button>
+          <button type="button" class="btn" onclick="window.print()">Print</button>
+        </div>
+      </div>
+    </section>
 
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <div id="toast" class="toast">Link disalin</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="./js/konfigurasi.js"></script>
   <script>
+    const cfg = window.KONFIG_SB || {};
+    const LOGO_URL = String(cfg.LOGO_URL || "").trim();
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    (function terapkanLogoHeader() {
+      const img = document.getElementById("brand-logo");
+      const fb = document.getElementById("brand-logo-fallback");
+      if (!LOGO_URL) return;
+      img.src = LOGO_URL;
+      img.onload = () => { img.classList.remove("hidden"); fb.classList.add("hidden"); };
+      img.onerror = () => { img.classList.add("hidden"); fb.classList.remove("hidden"); };
+    })();
+
     const baseInput = document.getElementById("base-url");
     const originFallback = location.origin && location.origin !== "null"
       ? location.origin + location.pathname.replace(/\/qr-meja\.html$/i, "")
@@ -67,9 +212,17 @@
     baseInput.value = originFallback.replace(/\/+$/, "");
 
     function formatMeja(n, prefix) {
-      if (prefix === "M") return "M" + String(n).padStart(2, "0");
-      return String(n);
+      return prefix === "M" ? "M" + String(n).padStart(2, "0") : String(n);
     }
+
+    window.salinLink = async (url) => {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Link meja disalin");
+      } catch {
+        showToast("Salin manual dari teks URL");
+      }
+    };
 
     function buatQR() {
       const base = baseInput.value.trim().replace(/\/+$/, "");
@@ -78,22 +231,196 @@
       const prefix = document.getElementById("prefix").value;
       const grid = document.getElementById("grid");
 
+      const logoBadge = LOGO_URL
+        ? `<div class="logo-frame sm"><img src="${esc(LOGO_URL)}" alt="Logo" onerror="this.parentElement.style.display='none'"></div>`
+        : `<div class="logo-frame sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f5e6cc" stroke-width="2.2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg></div>`;
+
       const cards = [];
       for (let i = dari; i <= sampai; i++) {
         const nilaiMeja = formatMeja(i, prefix);
         const targetUrl = `${base}/index.html?meja=${encodeURIComponent(nilaiMeja)}`;
-        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(targetUrl)}`;
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(targetUrl)}`;
         cards.push(`
-          <div class="sticker">
-            <div style="font-size:11px;font-weight:700;color:var(--brand)">JALUR SINGGAH</div>
-            <strong style="font-size:18px">Meja ${nilaiMeja}</strong>
-            <img src="${qrSrc}" alt="QR Meja ${nilaiMeja}" loading="lazy" />
-            <div class="url">${targetUrl}</div>
-          </div>
+          <article class="sticker">
+            <div class="sticker-top">
+              ${logoBadge}
+              <span class="sticker-brand">Jalur Singgah</span>
+            </div>
+            <div class="sticker-table serif num">Meja ${esc(nilaiMeja)}</div>
+            <img class="qr" src="${qrSrc}" alt="QR Meja ${esc(nilaiMeja)}" loading="lazy" />
+            <div class="url">${esc(targetUrl)}</div>
+            <button type="button" class="btn btn-sm no-print" onclick="salinLink('${esc(targetUrl)}')">Salin Link</button>
+          </article>
         `);
       }
       grid.innerHTML = cards.join("");
     }
+
+    function loadScriptFallback(urls) {
+      return new Promise((resolve, reject) => {
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= urls.length) return reject(new Error("CDN gagal dimuat"));
+          const s = document.createElement("script");
+          s.src = urls[idx++];
+          s.onload = () => resolve();
+          s.onerror = tryNext;
+          document.head.appendChild(s);
+        };
+        tryNext();
+      });
+    }
+
+    async function pastikanJsPDF() {
+      if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+      await loadScriptFallback([
+        "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+        "https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"
+      ]);
+      if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+      throw new Error("jsPDF tidak tersedia");
+    }
+
+    async function gambarKePngDataUrl(src) {
+      if (!src) return null;
+      try {
+        const res = await fetch(src, { mode: "cors" });
+        if (res.ok) {
+          const blob = await res.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const dataUrl = await new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              const c = document.createElement("canvas");
+              c.width = img.naturalWidth || 240;
+              c.height = img.naturalHeight || 240;
+              const ctx = c.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0);
+              resolve(c.toDataURL("image/png"));
+            };
+            img.onerror = () => resolve(null);
+            img.src = objUrl;
+          });
+          URL.revokeObjectURL(objUrl);
+          if (dataUrl) return dataUrl;
+        }
+      } catch {}
+
+      return await new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const c = document.createElement("canvas");
+            c.width = img.naturalWidth || 240;
+            c.height = img.naturalHeight || 240;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0);
+            resolve(c.toDataURL("image/png"));
+          } catch {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    window.downloadPDF = async () => {
+      const btn = document.getElementById("btn-pdf");
+      const teksAsli = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Menyiapkan PDF...";
+
+      try {
+        const jsPDFCtor = await pastikanJsPDF();
+        const base = baseInput.value.trim().replace(/\/+$/, "");
+        const dari = Math.max(1, Number(document.getElementById("dari").value || 1));
+        const sampai = Math.max(dari, Math.min(200, Number(document.getElementById("sampai").value || 20)));
+        const prefix = document.getElementById("prefix").value;
+
+        const logoDataUrl = LOGO_URL ? await gambarKePngDataUrl(LOGO_URL) : null;
+        const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+
+        const pageW = 210, marginX = 12, marginY = 14, gapX = 5, gapY = 6;
+        const cols = 3, rows = 3;
+        const cardW = (pageW - marginX * 2 - gapX * (cols - 1)) / cols;
+        const cardH = 82;
+        let idxOnPage = 0;
+
+        for (let i = dari; i <= sampai; i++) {
+          if (idxOnPage > 0 && idxOnPage % (cols * rows) === 0) doc.addPage();
+          const pos = idxOnPage % (cols * rows);
+          const col = pos % cols;
+          const row = Math.floor(pos / cols);
+          const x = marginX + col * (cardW + gapX);
+          const y = marginY + row * (cardH + gapY);
+
+          const nilaiMeja = formatMeja(i, prefix);
+          const targetUrl = `${base}/index.html?meja=${encodeURIComponent(nilaiMeja)}`;
+          const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=8&data=${encodeURIComponent(targetUrl)}`;
+          const qrDataUrl = await gambarKePngDataUrl(qrSrc);
+
+          doc.setDrawColor(197, 155, 95);
+          doc.setLineWidth(0.4);
+          doc.roundedRect(x, y, cardW, cardH, 4, 4, "S");
+
+          doc.setDrawColor(230, 223, 211);
+          doc.setLineWidth(0.2);
+          doc.roundedRect(x + 1.8, y + 1.8, cardW - 3.6, cardH - 3.6, 3, 3, "S");
+
+          const badgeW = 6, badgeX = x + cardW / 2 - 22, badgeY = y + 5;
+          doc.setFillColor(92, 45, 22);
+          doc.roundedRect(badgeX, badgeY, badgeW, badgeW, 1.5, 1.5, "F");
+          if (logoDataUrl) {
+            try { doc.addImage(logoDataUrl, "PNG", badgeX + 0.6, badgeY + 0.6, badgeW - 1.2, badgeW - 1.2); } catch {}
+          }
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(7.5);
+          doc.setTextColor(92, 45, 22);
+          doc.text("JALUR SINGGAH", badgeX + badgeW + 2.2, badgeY + 4.1);
+
+          doc.setFont("times", "bold");
+          doc.setFontSize(14);
+          doc.setTextColor(27, 23, 20);
+          doc.text(`Meja ${nilaiMeja}`, x + cardW / 2, y + 18.5, { align: "center" });
+
+          const qrSize = 42, qrX = x + (cardW - qrSize) / 2, qrY = y + 21.5;
+          if (qrDataUrl) {
+            doc.addImage(qrDataUrl, "PNG", qrX, qrY, qrSize, qrSize);
+          } else {
+            doc.setDrawColor(180, 170, 155);
+            doc.rect(qrX, qrY, qrSize, qrSize);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7);
+            doc.text("QR offline - pakai Print", x + cardW / 2, qrY + qrSize / 2, { align: "center" });
+          }
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(5.8);
+          doc.setTextColor(109, 100, 91);
+          const lines = doc.splitTextToSize(targetUrl, cardW - 8);
+          doc.text(lines.slice(0, 2), x + cardW / 2, y + 69.5, { align: "center" });
+
+          idxOnPage++;
+        }
+
+        const namaFile = `qr-meja-jalur-singgah-${formatMeja(dari, prefix)}-sd-${formatMeja(sampai, prefix)}.pdf`;
+        doc.save(namaFile);
+        showToast(`PDF ${namaFile} diunduh`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal buat PDF, pakai Print / Save PDF");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = teksAsli;
+      }
+    };
 
     buatQR();
   </script>
