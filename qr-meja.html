@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator QR Meja – Jalur Singgah</title>
+  <style>
+    :root { --bg:#f5f3ef; --card:#fff; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4; --brand:#78350f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1120px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:14px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; align-items:end; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:var(--muted); }
+    input,select,button { border:1px solid #d6d3d1; border-radius:10px; padding:9px 11px; font-size:13px; background:#fff; color:var(--ink); }
+    button { cursor:pointer; font-weight:700; }
+    .btn-brand { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .btn-dark { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+    .sticker { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; break-inside:avoid; }
+    .sticker img { width:168px; height:168px; border-radius:10px; border:1px solid var(--line); }
+    .url { font-size:11px; color:var(--muted); word-break:break-all; }
+    @media print {
+      body { background:#fff; }
+      .no-print { display:none !important; }
+      .wrap { padding:0; max-width:none; }
+      .grid { grid-template-columns:repeat(3,1fr); gap:10px; }
+      .sticker { border-radius:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel no-print">
+      <label>
+        Base URL Vercel / Domain
+        <input id="base-url" placeholder="https://jalur-singgah.vercel.app" />
+      </label>
+      <label>
+        Dari Meja
+        <input id="dari" type="number" min="1" value="1" />
+      </label>
+      <label>
+        Sampai Meja
+        <input id="sampai" type="number" min="1" max="200" value="20" />
+      </label>
+      <label>
+        Format Nilai ?meja=
+        <select id="prefix">
+          <option value="">Angka saja (5)</option>
+          <option value="M">Prefix M (M05)</option>
+        </select>
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-brand" onclick="buatQR()">Generate</button>
+        <button type="button" class="btn-dark" onclick="window.print()">Print</button>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const baseInput = document.getElementById("base-url");
+    const originFallback = location.origin && location.origin !== "null"
+      ? location.origin + location.pathname.replace(/\/qr-meja\.html$/i, "")
+      : "https://jalur-singgah.vercel.app";
+    baseInput.value = originFallback.replace(/\/+$/, "");
+
+    function formatMeja(n, prefix) {
+      if (prefix === "M") return "M" + String(n).padStart(2, "0");
+      return String(n);
+    }
+
+    function buatQR() {
+      const base = baseInput.value.trim().replace(/\/+$/, "");
+      const dari = Math.max(1, Number(document.getElementById("dari").value || 1));
+      const sampai = Math.max(dari, Math.min(200, Number(document.getElementById("sampai").value || 20)));
+      const prefix = document.getElementById("prefix").value;
+      const grid = document.getElementById("grid");
+
+      const cards = [];
+      for (let i = dari; i <= sampai; i++) {
+        const nilaiMeja = formatMeja(i, prefix);
+        const targetUrl = `${base}/index.html?meja=${encodeURIComponent(nilaiMeja)}`;
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(targetUrl)}`;
+        cards.push(`
+          <div class="sticker">
+            <div style="font-size:11px;font-weight:700;color:var(--brand)">JALUR SINGGAH</div>
+            <strong style="font-size:18px">Meja ${nilaiMeja}</strong>
+            <img src="${qrSrc}" alt="QR Meja ${nilaiMeja}" loading="lazy" />
+            <div class="url">${targetUrl}</div>
+          </div>
+        `);
+      }
+      grid.innerHTML = cards.join("");
+    }
+
+    buatQR();
+  </script>
+</body>
+</html>

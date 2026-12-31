@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Meja – Jalur Singgah</title>
+  <style>
+    :root { --bg:#f5f3ef; --card:#fff; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4; --brand:#78350f; --soft:#fef3c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:84px; }
+    .num { font-variant-numeric:tabular-nums; }
+    .hdr { position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--line); }
+    .hdr-in { max-width:1120px; margin:0 auto; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .pill { background:var(--soft); color:var(--brand); font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:7px 11px; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; }
+    .btn-brand { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .btn-dark { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .wrap { max-width:1120px; margin:0 auto; padding:12px 14px; }
+    .grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:960px) { body{padding-bottom:24px;} .grid{grid-template-columns:1.65fr 1fr;align-items:start;} }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+    .cats { display:flex; gap:6px; overflow-x:auto; padding:0 14px 12px; scrollbar-width:none; }
+    .cats::-webkit-scrollbar { display:none; }
+    .cat { border:1px solid var(--line); background:#fafaf9; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer; }
+    .cat.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .list { display:flex; flex-direction:column; }
+    @media (min-width:600px) { .list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px;} }
+    .item { display:flex; gap:10px; padding:10px 14px; border-top:1px solid var(--line); align-items:center; }
+    @media (min-width:600px) { .item{border:1px solid var(--line);border-radius:12px;} }
+    .thumb { width:68px; height:68px; border-radius:10px; object-fit:cover; background:#f5f5f4; flex:none; }
+    .price { font-weight:800; font-size:13px; color:var(--brand); }
+    .qty { display:inline-flex; align-items:center; gap:4px; }
+    .qty button { width:26px; height:26px; border-radius:8px; border:1px solid var(--line); background:#fff; font-weight:700; cursor:pointer; }
+    .qty .plus { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .bg-dim { display:none; position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.45); }
+    .bg-dim.open { display:block; }
+    .cart { position:fixed; left:0; right:0; bottom:0; z-index:50; max-height:86vh; overflow-y:auto; transform:translateY(100%); transition:transform .2s; border-radius:20px 20px 0 0; }
+    .cart.open { transform:translateY(0); }
+    @media (min-width:960px) { .bg-dim,.mob-bar,.only-mob{display:none!important;} .cart{position:sticky;top:68px;transform:none;max-height:none;border-radius:16px;} }
+    .mob-bar { position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--card); border-top:1px solid var(--line); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
+    .field { width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:13px; background:#fff; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .box { background:#fafaf9; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:12px; }
+    .err { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; border-radius:12px; padding:10px 12px; font-size:12px; margin-bottom:10px; }
+    .ok { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; border-radius:12px; padding:12px; font-size:13px; margin-bottom:10px; }
+    .modal { display:none; position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.55); align-items:center; justify-content:center; padding:16px; }
+    .modal.open { display:flex; }
+    .preview-bukti { width:100%; max-height:190px; object-fit:contain; border-radius:8px; border:1px solid var(--line); background:#fff; margin-top:6px; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="hdr-in">
+      <div style="display:flex;align-items:center;gap:8px">
+        <strong style="font-size:15px">Jalur Singgah</strong>
+        <span class="pill num">Meja <span id="label-meja">M01</span></span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn" onclick="muatMenu(true)">Refresh</button>
+        <a class="btn" href="./status.html">Status</a>
+        <button type="button" class="btn btn-dark" onclick="bukaModalKasir()">Kasir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="err" class="err hidden"></div>
+    <div id="sukses-global" class="hidden"></div>
+    <div class="grid">
+      <section class="card">
+        <div style="padding:12px 14px 8px;display:flex;justify-content:space-between">
+          <strong>Menu</strong>
+          <span id="jml-menu" class="num" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div id="cats" class="cats"></div>
+        <div id="menu-list" class="list"><div style="padding:14px;color:var(--muted);font-size:13px">Memuat menu...</div></div>
+      </section>
+
+      <div id="bg-dim" class="bg-dim" onclick="tutupCart()"></div>
+      <aside id="cart" class="card cart" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div><strong>Keranjang</strong> <span id="badge-cnt" class="pill num">0 item</span></div>
+          <button type="button" class="btn only-mob" onclick="tutupCart()">Tutup</button>
+        </div>
+        <div id="cart-items" style="font-size:13px;margin-bottom:10px"></div>
+        <div class="box num" style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px">
+          <span>Total</span><span id="total-txt" style="color:var(--brand)">Rp 0</span>
+        </div>
+        <form id="form-pesan" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row2">
+            <input id="meja" class="field num" readonly />
+            <input id="nama" class="field" placeholder="Nama Anda" required />
+          </div>
+          <div class="row2">
+            <input id="hp" class="field num" placeholder="No. WA (opsional)" />
+            <select id="metode" class="field">
+              <option value="bayar_di_tempat">Bayar di Tempat</option>
+              <option value="qris">QRIS</option>
+              <option value="transfer">Transfer Bank</option>
+            </select>
+          </div>
+          <div id="box-bank" class="box hidden"></div>
+          <div id="box-qris" class="box hidden" style="text-align:center">
+            <img id="img-qris" class="hidden" style="width:170px;height:170px;object-fit:contain;margin:0 auto;border-radius:8px;background:#fff" alt="QRIS" />
+            <div id="qris-kosong" style="color:#b91c1c">QRIS belum diatur.</div>
+          </div>
+          <div id="box-bukti" class="box hidden">
+            <label for="file-bukti" style="display:block;font-weight:700;margin-bottom:4px">Upload Bukti Screenshot Pembayaran</label>
+            <input id="file-bukti" type="file" accept="image/*" class="field" style="padding:6px" />
+            <img id="preview-bukti" class="preview-bukti hidden" alt="Preview bukti pembayaran" />
+          </div>
+          <textarea id="catatan" class="field" rows="2" placeholder="Catatan (opsional)"></textarea>
+          <button id="btn-kirim" class="btn btn-brand" style="padding:11px;font-size:14px">Tinjau & Kirim Pesanan</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <div class="mob-bar">
+    <div>
+      <div id="mob-cnt" class="num" style="font-size:11px;color:var(--muted)">0 item</div>
+      <div id="mob-total" class="num" style="font-size:14px;font-weight:800;color:var(--brand)">Rp 0</div>
+    </div>
+    <button type="button" class="btn btn-brand" style="padding:10px 16px" onclick="bukaCart()">Keranjang</button>
+  </div>
+
+  <!-- Modal Konfirmasi Pesanan Sebelum Dikirim -->
+  <div id="modal-konfirmasi" class="modal">
+    <div class="card" style="width:100%;max-width:420px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Konfirmasi Pesanan</strong>
+        <button type="button" class="btn" onclick="tutupKonfirmasi()">Batal</button>
+      </div>
+      <div id="ringkasan-pesanan" class="box" style="max-height:240px;overflow-y:auto"></div>
+      <div id="ringkasan-bukti" class="hidden">
+        <div style="font-size:12px;font-weight:700">Bukti Screenshot:</div>
+        <img id="img-konfirmasi-bukti" class="preview-bukti" alt="Bukti screenshot" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn" onclick="tutupKonfirmasi()">Cek Lagi</button>
+        <button id="btn-konfirmasi-kirim" type="button" class="btn btn-brand" onclick="kirimPesananFinal()">Ya, Kirim Pesanan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pin" class="modal">
+    <form id="form-pin" class="card" style="width:100%;max-width:340px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between"><strong>Akses Kasir</strong><button type="button" class="btn" onclick="tutupPin()">Tutup</button></div>
+      <input id="pin-inp" type="password" inputmode="numeric" maxlength="8" class="field num" style="text-align:center;letter-spacing:4px" placeholder="PIN Kasir" required />
+      <div id="pin-err" class="hidden" style="color:#b91c1c;font-size:12px">PIN salah.</div>
+      <button class="btn btn-brand" style="padding:10px">Masuk Kasir</button>
+    </form>
+  </div>
+
+  <script src="./js/konfigurasi.js"></script>
+  <script>
+    const cfg = window.KONFIG_SB || {};
+    const PIN_KASIR = String(cfg.PIN_KASIR || "123456").trim();
+    const SESI_KEY = "jalur_singgah_kasir_unlocked_v1";
+    const CACHE_KEY = "js_sb_menu_v1";
+    const meja = (new URLSearchParams(location.search).get("meja") || cfg.DEFAULT_MEJA || "M01").trim().toUpperCase();
+
+    document.getElementById("label-meja").textContent = meja;
+    document.getElementById("meja").value = meja;
+
+    let menu = [], katAktif = "Semua", cart = [], bankInfo = "", qrisUrl = "", buktiPreviewUrl = "";
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    function headersSB(extra = {}) {
+      const key = String(cfg.SUPABASE_ANON_KEY || "").trim();
+      const h = { apikey: key, ...extra };
+      if (key.startsWith("eyJ")) h.Authorization = `Bearer ${key}`;
+      return h;
+    }
+
+    function showErr(m){ const e=document.getElementById("err"); e.textContent=m; e.classList.remove("hidden"); }
+    function hideErr(){ document.getElementById("err").classList.add("hidden"); }
+    window.bukaCart = ()=>{ document.getElementById("bg-dim").classList.add("open"); document.getElementById("cart").classList.add("open"); };
+    window.tutupCart = ()=>{ document.getElementById("bg-dim").classList.remove("open"); document.getElementById("cart").classList.remove("open"); };
+    window.bukaModalKasir = ()=>{ if(sessionStorage.getItem(SESI_KEY)==="1") return location.href="./kasir.html"; document.getElementById("pin-err").classList.add("hidden"); document.getElementById("pin-inp").value=""; document.getElementById("modal-pin").classList.add("open"); };
+    window.tutupPin = ()=>document.getElementById("modal-pin").classList.remove("open");
+    window.tutupKonfirmasi = ()=>document.getElementById("modal-konfirmasi").classList.remove("open");
+
+    document.getElementById("form-pin").addEventListener("submit",(e)=>{ e.preventDefault(); if(document.getElementById("pin-inp").value.trim()===PIN_KASIR){ sessionStorage.setItem(SESI_KEY,"1"); location.href="./kasir.html"; } else document.getElementById("pin-err").classList.remove("hidden"); });
+
+    function renderCats(){
+      const cats = ["Semua", ...new Set((Array.isArray(menu) ? menu : []).map(m=>m.kategori).filter(Boolean))];
+      document.getElementById("cats").innerHTML = cats.map(k=>`<button type="button" class="cat ${katAktif===k?"on":""}" onclick="pilihKat('${esc(k)}')">${esc(k)}</button>`).join("");
+    }
+    window.pilihKat = (k)=>{ katAktif=k; renderCats(); renderMenu(); };
+
+    function renderMenu(){
+      const src = Array.isArray(menu) ? menu : [];
+      const list = katAktif==="Semua" ? src : src.filter(m=>m.kategori===katAktif);
+      document.getElementById("jml-menu").textContent = `${list.length} menu`;
+      document.getElementById("menu-list").innerHTML = list.map(m=>{
+        const it = cart.find(x=>x.id===m.id);
+        const qty = it ? it.jumlah : 0;
+        const ctrl = qty
+          ? `<div class="qty"><button type="button" onclick="ubah('${m.id}',-1)">-</button><span class="num" style="min-width:18px;text-align:center;font-size:12px;font-weight:700">${qty}</span><button type="button" class="plus" onclick="ubah('${m.id}',1)">+</button></div>`
+          : `<button type="button" class="btn btn-dark" onclick="tambah('${m.id}')">+ Pilih</button>`;
+        return `<div class="item">
+          ${m.foto_url ? `<img class="thumb" src="${esc(m.foto_url)}" loading="lazy" onerror="this.style.display='none'">` : ""}
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:14px">${esc(m.nama)}</div>
+            <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.deskripsi || "")}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="price num">${rp(m.harga)}</span>${ctrl}</div>
+          </div>
+        </div>`;
+      }).join("") || `<div style="padding:16px;color:var(--muted)">Tidak ada menu.</div>`;
+    }
+
+    async function parseJsonSafe(res) {
+      const txt = await res.text();
+      try { return JSON.parse(txt); } catch { return { message: txt || `HTTP ${res.status}` }; }
+    }
+
+    async function muatMenu(force=false){
+      if(!cfg.sudahDikonfigurasi || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY){
+        return showErr("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di js/konfigurasi.js.");
+      }
+      if(!force){
+        try{
+          const c=JSON.parse(sessionStorage.getItem(CACHE_KEY)||"null");
+          if(c && Date.now()-c.ts<180000 && Array.isArray(c.menu)){
+            menu=c.menu; bankInfo=c.bank||""; qrisUrl=c.qris||"";
+            hideErr(); terapkanSet(); renderCats(); renderMenu(); return;
+          }
+        }catch{}
+      }
+      try{
+        const [rM, rS] = await Promise.all([
+          fetch(`${cfg.SUPABASE_URL}/rest/v1/menu?tersedia=eq.true&order=created_at.asc`, { headers: headersSB() }),
+          fetch(`${cfg.SUPABASE_URL}/rest/v1/pengaturan?select=key,value`, { headers: headersSB() })
+        ]);
+        const [jM, jS] = await Promise.all([parseJsonSafe(rM), parseJsonSafe(rS)]);
+        if(!rM.ok) throw new Error(jM?.message || jM?.error_description || `Menu HTTP ${rM.status}`);
+        if(!rS.ok) throw new Error(jS?.message || jS?.error_description || `Pengaturan HTTP ${rS.status}`);
+
+        menu = Array.isArray(jM) ? jM : [];
+        const sets = Array.isArray(jS) ? jS : [];
+        const map = Object.fromEntries(sets.map(x=>[x.key, x.value]));
+        bankInfo = map.bank_info || "";
+        qrisUrl = map.qris_image || "";
+        hideErr();
+        try{ sessionStorage.setItem(CACHE_KEY, JSON.stringify({ts:Date.now(), menu, bank:bankInfo, qris:qrisUrl})); }catch{}
+        terapkanSet(); renderCats(); renderMenu();
+      }catch(e){
+        showErr("Gagal memuat Supabase: " + e.message);
+      }
+    }
+
+    function terapkanSet(){
+      document.getElementById("box-bank").textContent = `Transfer ke ${bankInfo}`;
+      const img = document.getElementById("img-qris");
+      const emp = document.getElementById("qris-kosong");
+      if(qrisUrl){ img.src=qrisUrl; img.classList.remove("hidden"); emp.classList.add("hidden"); }
+      else { img.classList.add("hidden"); emp.classList.remove("hidden"); }
+    }
+
+    const metodeEl = document.getElementById("metode");
+    const fileBuktiEl = document.getElementById("file-bukti");
+
+    metodeEl.addEventListener("change", ()=>{
+      const m = metodeEl.value;
+      const nonTunai = m === "qris" || m === "transfer";
+      document.getElementById("box-bank").classList.toggle("hidden", m!=="transfer");
+      document.getElementById("box-qris").classList.toggle("hidden", m!=="qris");
+      document.getElementById("box-bukti").classList.toggle("hidden", !nonTunai);
+      renderCart();
+    });
+
+    fileBuktiEl.addEventListener("change", () => {
+      const f = fileBuktiEl.files[0];
+      const prev = document.getElementById("preview-bukti");
+      if (buktiPreviewUrl) URL.revokeObjectURL(buktiPreviewUrl);
+      if (f) {
+        buktiPreviewUrl = URL.createObjectURL(f);
+        prev.src = buktiPreviewUrl;
+        prev.classList.remove("hidden");
+      } else {
+        buktiPreviewUrl = "";
+        prev.classList.add("hidden");
+      }
+    });
+
+    window.tambah = (id)=>{ const m=menu.find(x=>x.id===id); if(!m)return; const a=cart.find(x=>x.id===id); if(a)a.jumlah++; else cart.push({id:m.id,nama:m.nama,harga:m.harga,jumlah:1}); renderCart(); renderMenu(); };
+    window.ubah = (id,d)=>{ const i=cart.findIndex(x=>x.id===id); if(i<0)return; cart[i].jumlah+=d; if(cart[i].jumlah<=0)cart.splice(i,1); renderCart(); renderMenu(); };
+
+    function renderCart(){
+      const sub = cart.reduce((s,i)=>s+i.harga*i.jumlah,0);
+      const cnt = cart.reduce((s,i)=>s+i.jumlah,0);
+      document.getElementById("badge-cnt").textContent = `${cnt} item`;
+      document.getElementById("cart-items").innerHTML = cart.length
+        ? cart.map(i=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>${esc(i.nama)} x${i.jumlah}</span><span class="num">${rp(i.harga*i.jumlah)}</span></div>`).join("")
+        : `<div style="color:var(--muted)">Belum ada item.</div>`;
+      const lbl = rp(sub);
+      document.getElementById("total-txt").textContent = lbl;
+      document.getElementById("mob-cnt").textContent = `${cnt} item`;
+      document.getElementById("mob-total").textContent = lbl;
+    }
+
+    document.getElementById("form-pesan").addEventListener("submit", (e)=>{
+      e.preventDefault();
+      hideErr();
+      if(!cart.length) return showErr("Pilih minimal satu menu.");
+      const metode = metodeEl.value;
+      const fBukti = fileBuktiEl.files[0];
+      if((metode === "qris" || metode === "transfer") && !fBukti){
+        return showErr("Upload foto screenshot bukti pembayaran terlebih dahulu.");
+      }
+
+      const sub = cart.reduce((s,i)=>s+i.harga*i.jumlah,0);
+      const nama = document.getElementById("nama").value.trim();
+      const catatan = document.getElementById("catatan").value.trim();
+
+      const itemLines = cart.map(i => `<div style="display:flex;justify-content:space-between;padding:3px 0"><span>${esc(i.nama)} x${i.jumlah}</span><span class="num">${rp(i.harga*i.jumlah)}</span></div>`).join("");
+      document.getElementById("ringkasan-pesanan").innerHTML = `
+        <div style="margin-bottom:6px"><b>Meja:</b> ${esc(meja)} · <b>Nama:</b> ${esc(nama)}</div>
+        <div style="margin-bottom:6px"><b>Metode:</b> ${esc(metode)}</div>
+        <div style="border-top:1px dashed var(--line);padding-top:6px;margin-bottom:6px">${itemLines}</div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-top:4px"><span>Total</span><span class="num">${rp(sub)}</span></div>
+        ${catatan ? `<div style="margin-top:6px;color:var(--brand)">Catatan: ${esc(catatan)}</div>` : ""}
+      `;
+
+      const boxBuktiK = document.getElementById("ringkasan-bukti");
+      if (fBukti && buktiPreviewUrl) {
+        document.getElementById("img-konfirmasi-bukti").src = buktiPreviewUrl;
+        boxBuktiK.classList.remove("hidden");
+      } else {
+        boxBuktiK.classList.add("hidden");
+      }
+
+      document.getElementById("modal-konfirmasi").classList.add("open");
+    });
+
+    async function uploadBuktiStorage(file) {
+      const bucket = cfg.BUCKET_ASSETS || "assets";
+      const aman = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `bukti/bukti-${Date.now()}-${aman}`;
+      const r = await fetch(`${cfg.SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
+        method: "POST",
+        headers: headersSB({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
+        body: file
+      });
+      const j = await parseJsonSafe(r);
+      if (!r.ok) throw new Error(j?.message || `Upload bukti gagal (HTTP ${r.status})`);
+      return `${cfg.SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`;
+    }
+
+    window.kirimPesananFinal = async () => {
+      const btn = document.getElementById("btn-konfirmasi-kirim");
+      const btnForm = document.getElementById("btn-kirim");
+      btn.disabled = true; btnForm.disabled = true; btn.textContent = "Mengirim...";
+      try {
+        let buktiUrl = "";
+        const fBukti = fileBuktiEl.files[0];
+        if (fBukti) {
+          buktiUrl = await uploadBuktiStorage(fBukti);
+        }
+
+        const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/buat_pesanan_supabase`, {
+          method:"POST", headers:headersSB({ "Content-Type": "application/json" }),
+          body:JSON.stringify({
+            p_nomor_meja:meja,
+            p_nama_pelanggan:document.getElementById("nama").value.trim(),
+            p_no_hp:document.getElementById("hp").value.trim(),
+            p_metode_bayar:metodeEl.value,
+            p_catatan:document.getElementById("catatan").value.trim(),
+            p_items:cart,
+            p_bukti_bayar_url:buktiUrl
+          })
+        });
+        const rows = await parseJsonSafe(res);
+        if(!res.ok || !Array.isArray(rows) || !rows[0]) throw new Error(rows?.message || "Gagal membuat pesanan.");
+        const d = rows[0];
+        const html = `<div class="ok"><strong>Pesanan ${esc(d.kode_pesanan)} dibuat!</strong> Total: <span class="num">${rp(d.total)}</span> · <a href="./status.html?kode=${encodeURIComponent(d.kode_pesanan)}">Cek status</a></div>`;
+        const g = document.getElementById("sukses-global"); g.innerHTML=html; g.classList.remove("hidden");
+
+        cart=[];
+        document.getElementById("nama").value=""; document.getElementById("catatan").value="";
+        fileBuktiEl.value=""; document.getElementById("preview-bukti").classList.add("hidden");
+        if (buktiPreviewUrl) { URL.revokeObjectURL(buktiPreviewUrl); buktiPreviewUrl = ""; }
+
+        tutupKonfirmasi(); renderCart(); renderMenu(); tutupCart();
+      } catch(err) {
+        tutupKonfirmasi();
+        showErr(err.message);
+      } finally {
+        btn.disabled = false; btnForm.disabled = false; btn.textContent = "Ya, Kirim Pesanan";
+      }
+    };
+
+    muatMenu(); renderCart();
+  </script>
+</body>
+</html>

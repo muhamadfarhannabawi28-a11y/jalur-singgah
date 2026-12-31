@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Pesanan – Jalur Singgah</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f5f3ef;color:#1c1917}
+    .wrap{max-width:600px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e7e5e4;border-radius:16px;padding:16px;margin-bottom:12px}
+    .row{display:flex;gap:8px}
+    input{flex:1;border:1px solid #d6d3d1;border-radius:10px;padding:10px;text-transform:uppercase}
+    button,.link{border:1px solid #78350f;background:#78350f;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none;cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;margin-top:12px}
+    .num{font-variant-numeric:tabular-nums}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Status Pesanan</strong>
+      <a class="link" style="background:#fff;color:#78350f" href="./index.html">Menu</a>
+    </div>
+    <form id="f" class="card row">
+      <input id="kode" placeholder="MSN-123456" required />
+      <button>Cek</button>
+    </form>
+    <div id="hasil" class="card" style="color:#78716c">Masukkan kode pesanan.</div>
+  </div>
+  <script src="./js/konfigurasi.js"></script>
+  <script>
+    const cfg = window.KONFIG_SB || {};
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    async function cek(k){
+      const kode = String(k||document.getElementById("kode").value).trim().toUpperCase();
+      if(!kode)return;
+      const r = await fetch(`${cfg.SUPABASE_URL}/rest/v1/pesanan?kode_pesanan=eq.${encodeURIComponent(kode)}&select=*`, {
+        headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:`Bearer ${cfg.SUPABASE_ANON_KEY}`}
+      });
+      const data = await r.json();
+      const box = document.getElementById("hasil");
+      if(!data || !data[0]) return box.innerHTML = `<span style="color:#b91c1c">Pesanan tidak ditemukan.</span>`;
+      const d = data[0];
+      box.innerHTML = `<strong>${d.kode_pesanan}</strong> · <b>${d.status_bayar}</b> · <b>${d.status_pesanan}</b>
+        <div class="grid num">
+          <div>Meja: <b>${d.nomor_meja}</b></div>
+          <div>Nama: <b>${d.nama_pelanggan}</b></div>
+          <div>Subtotal: <b>${rp(d.subtotal)}</b></div>
+          <div>Kode Unik: <b>${d.kode_unik ? "+"+d.kode_unik : "-"}</b></div>
+          <div>Total: <b>${rp(d.total)}</b></div>
+          <div>Metode: <b>${d.metode_bayar}</b></div>
+        </div>`;
+    }
+    document.getElementById("f").addEventListener("submit",(e)=>{e.preventDefault();cek();});
+    const q = new URLSearchParams(location.search).get("kode");
+    if(q){ document.getElementById("kode").value=q; cek(q); }
+  </script>
+</body>
+</html>
